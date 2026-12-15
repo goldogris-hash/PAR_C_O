@@ -56,7 +56,7 @@
         <button id="menu-btn" class="p-2 rounded-full hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-transform active:scale-90" aria-label="Menú">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
-        <a href="#" onclick="switchView('ventas')" class="font-serif text-2xl sm:text-3xl tracking-tight font-bold">
+        <a href="#view-ventas" onclick="switchView('ventas')" class="font-serif text-2xl sm:text-3xl tracking-tight font-bold">
           PAR <span class="text-gold italic font-normal">C&amp;O</span>
         </a>
       </div>
@@ -100,7 +100,7 @@
   </header>
 
   <!-- MENÚ DESPLEGABLE LATERAL (DRAWER) -->
-  <div id="side-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  <div id="side-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 hidden opacity-0 transition-opacity duration-300"></div>
   <aside id="side-menu" class="fixed top-0 left-0 h-full w-80 bg-alabaster dark:bg-zinc-950 z-50 transform -translate-x-full transition-transform duration-500 ease-out p-8 flex flex-col justify-between border-r border-zinc-200 dark:border-zinc-800">
     <div>
       <div class="flex items-center justify-between mb-10">
@@ -145,7 +145,7 @@
             <a href="#catalogo-principal" class="px-7 py-3.5 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black text-sm font-semibold hover:scale-105 transition-transform">
               Explorar Catálogo
             </a>
-            <a href="https://wa.me/527443146913" target="_blank" class="px-7 py-3.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-sm font-semibold hover:border-gold transition">
+            <a href="https://wa.me/527443146913" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-sm font-semibold hover:border-gold transition">
               Asesoría Directa
             </a>
           </div>
@@ -254,7 +254,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
           <div>
-            <span class="text-xs uppercase tracking-[0.25em] text-gold">Archivo & Próximos Drops</span>
+            <span class="text-xs uppercase tracking-[0.25em] text-gold">Archivo &amp; Próximos Drops</span>
             <h2 class="font-serif text-3xl sm:text-4xl mt-2">Siluetas en Camino / Bajo Pedido</h2>
             <p class="text-zinc-400 text-sm mt-1">Modelos conceptuales o agotados que puedes solicitar por encargo directo.</p>
           </div>
@@ -283,7 +283,7 @@
           </div>
         </div>
         <div class="flex flex-col gap-4 justify-center">
-          <a href="https://wa.me/527443146913?text=Hola%20PAR%20C%26O,%20vengo%20de%20su%20página%20web%20y%20me%20gustaría%20información%20sobre%20un%20par%20de%20tenis." target="_blank"
+          <a href="https://wa.me/527443146913?text=Hola%20PAR%20C%26O,%20vengo%20de%20su%20p%C3%A1gina%20web%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n%20sobre%20un%20par%20de%20tenis." target="_blank" rel="noopener noreferrer"
              class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center justify-center gap-3 transition-transform hover:scale-[1.02]">
             <i data-lucide="message-circle" class="w-5 h-5"></i> Chatear por WhatsApp (744 314 6913)
           </a>
@@ -457,7 +457,7 @@
   <!-- ========================================================= -->
   <!-- DRAWER CARRITO DE COMPRAS + WHATSAPP + SERPENTINAS        -->
   <!-- ========================================================= -->
-  <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 hidden opacity-0 transition-opacity duration-300"></div>
   <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-alabaster dark:bg-zinc-950 z-50 transform translate-x-full transition-transform duration-500 ease-out p-6 sm:p-8 flex flex-col justify-between border-l border-zinc-200 dark:border-zinc-800">
     <div>
       <div class="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
