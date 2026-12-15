@@ -1,5 +1,5 @@
 // =========================================================================
-// 1. CONFIGURACIÓN DE SUPABASE
+// 1. CONFIGURACIÓN DE SUPABASE - PAR C&O
 // =========================================================================
 const SUPABASE_URL = 'https://zajkjffzopvbhubprico.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_C9f5B8ZJoDsW_ZvmWPLyQA_xGWAGLUj';
@@ -7,89 +7,13 @@ const WHATSAPP_NUMBER = '527443146913';
 const ADMIN_PIN = '1234'; // Cambia este PIN si deseas
 
 let supabaseClient = null;
-if (SUPABASE_URL.startsWith('https://') && !SUPABASE_ANON_KEY.includes('PEGA_AQUI')) {
+if (SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.trim().length > 0) {
   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }
 
 // =========================================================================
-// 2. DATOS DE RESPALDO (Se muestran mientras conectas la key o si está vacío)
+// 2. PRODUCTOS "NO EXISTENTES / PRÓXIMOS DROPS" (CARRUSEL CONCEPTUAL)
 // =========================================================================
-const DEMO_PRODUCTS = [
-  {
-    id: 'demo-1',
-    nombre: 'Air Jordan 1 Retro High OG "Lost & Found"',
-    marca: 'Jordan',
-    categoria: 'premium',
-    precio: 4850,
-    precio_anterior: 5600,
-    stock: 3,
-    tallas: '26, 26.5, 27, 28',
-    descripcion: 'Acabado vintage craquelado en piel premium con caja especial de colección.',
-    imagen_url: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'demo-2',
-    nombre: 'Nike Dunk Low "Panda" Edición Clásica',
-    marca: 'Nike',
-    categoria: 'estandar',
-    precio: 2390,
-    precio_anterior: null,
-    stock: 8,
-    tallas: '24, 25, 26, 27, 28',
-    descripcion: 'El básico indispensable en contraste blanco y negro. Comodidad versátil.',
-    imagen_url: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'demo-3',
-    nombre: 'New Balance 550 "White Green"',
-    marca: 'New Balance',
-    categoria: 'ofertas',
-    precio: 2150,
-    precio_anterior: 2890,
-    stock: 4,
-    tallas: '25.5, 26, 27',
-    descripcion: 'Estética retro-basketball de los años 80 con piel perforada de alta durabilidad.',
-    imagen_url: 'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'demo-4',
-    nombre: 'Adidas Samba OG "Cloud White"',
-    marca: 'Adidas',
-    categoria: 'premium',
-    precio: 2790,
-    precio_anterior: null,
-    stock: 5,
-    tallas: '24, 25, 26, 27.5',
-    descripcion: 'Puntera en T de gamuza suave y suela de goma color caramelo.',
-    imagen_url: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'demo-5',
-    nombre: 'Nike Air Force 1 \'07 Triple White',
-    marca: 'Nike',
-    categoria: 'estandar',
-    precio: 2290,
-    precio_anterior: null,
-    stock: 12,
-    tallas: '25, 26, 27, 28, 29',
-    descripcion: 'Silueta icónica con amortiguación Nike Air encapsulada.',
-    imagen_url: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'demo-6',
-    nombre: 'Yeezy Boost 350 V2 "Bone"',
-    marca: 'Adidas',
-    categoria: 'ofertas',
-    precio: 3400,
-    precio_anterior: 4500,
-    stock: 2,
-    tallas: '26.5, 27.5',
-    descripcion: 'Tejido Primeknit translúcido con mediasuela Boost de retorno de energía.',
-    imagen_url: 'https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&w=800&q=80'
-  }
-];
-
-// Productos "No existentes / Próximos Drops" para el carrusel conceptual
 const UPCOMING_DROPS = [
   {
     nombre: 'Travis Scott x Air Jordan 1 Low "Velvet Brown"',
@@ -114,9 +38,10 @@ const UPCOMING_DROPS = [
 ];
 
 let allProducts = [];
-let cart = JSON.parse(localStorage.getItem('atelier_cart')) || [];
+let cart = JSON.parse(localStorage.getItem('parco_cart')) || [];
 let selectedSize = '';
 let activeModalProduct = null;
+let heroInterval = null;
 
 // =========================================================================
 // 3. INICIALIZACIÓN Y ANIMACIONES DE SCROLL / TEMA
@@ -151,7 +76,7 @@ function initScrollReveal() {
 
 function initTheme() {
   const html = document.documentElement;
-  const saved = localStorage.getItem('atelier_theme') || 'light';
+  const saved = localStorage.getItem('parco_theme') || 'light';
   html.classList.toggle('dark', saved === 'dark');
   html.classList.toggle('light', saved === 'light');
 
@@ -164,7 +89,7 @@ function initTheme() {
     const isDark = html.classList.contains('dark');
     html.classList.toggle('dark', !isDark);
     html.classList.toggle('light', isDark);
-    localStorage.setItem('atelier_theme', !isDark ? 'dark' : 'light');
+    localStorage.setItem('parco_theme', !isDark ? 'dark' : 'light');
   });
 }
 
@@ -190,7 +115,7 @@ function initMenuDrawer() {
 }
 
 // =========================================================================
-// 4. CARGA DE DATOS Y UBICACIÓN VARIADA (SHUFFLE)
+// 4. CARGA DE DATOS DESDE SUPABASE Y UBICACIÓN VARIADA (SHUFFLE)
 // =========================================================================
 function shuffleArray(array) {
   const arr = [...array];
@@ -208,13 +133,13 @@ async function loadProducts() {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (!error && data && data.length > 0) {
+    if (!error && data) {
       allProducts = shuffleArray(data);
     } else {
-      allProducts = shuffleArray(DEMO_PRODUCTS);
+      allProducts = [];
     }
   } else {
-    allProducts = shuffleArray(DEMO_PRODUCTS);
+    allProducts = [];
   }
 
   populateBrandFilter();
@@ -243,9 +168,20 @@ function populateBrandFilter() {
 // =========================================================================
 function renderHeroCarousel() {
   const container = document.getElementById('hero-carousel');
-  if (!allProducts.length) return;
-  let index = 0;
+  if (heroInterval) clearInterval(heroInterval);
 
+  if (!allProducts.length) {
+    container.innerHTML = `
+      <div class="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-zinc-200/70 dark:bg-zinc-900">
+        <span class="text-xs uppercase tracking-[0.25em] text-gold font-bold">PAR C&amp;O</span>
+        <h3 class="font-serif text-2xl sm:text-3xl mt-2">Nueva Colección en Preparación</h3>
+        <p class="text-xs text-zinc-500 mt-2">Sube tus pares desde el panel Admin para exhibirlos aquí.</p>
+      </div>
+    `;
+    return;
+  }
+
+  let index = 0;
   const updateSlide = () => {
     const p = allProducts[index % allProducts.length];
     container.innerHTML = `
@@ -265,7 +201,8 @@ function renderHeroCarousel() {
   };
 
   updateSlide();
-  setInterval(updateSlide, 4500);
+  // Velocidad más pausada: cambia cada 8.5 segundos
+  heroInterval = setInterval(updateSlide, 8500);
 }
 
 function applyFilters() {
@@ -279,6 +216,11 @@ function applyFilters() {
     const matchBrand = brand === 'all' || p.marca === brand;
     return matchText && matchCat && matchBrand;
   });
+
+  const emptyMsg = document.getElementById('empty-catalog-msg');
+  if (emptyMsg) {
+    emptyMsg.classList.toggle('hidden', filtered.length > 0);
+  }
 
   renderZone('premium', filtered.filter(p => p.categoria === 'premium'));
   renderZone('ofertas', filtered.filter(p => p.categoria === 'ofertas'));
@@ -350,7 +292,7 @@ function renderUpcomingCarousel() {
       </div>
       <div class="p-5 flex items-center justify-between gap-3">
         <h4 class="font-serif text-lg leading-snug">${item.nombre}</h4>
-        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola, me interesa encargar el modelo próximo: ' + item.nombre)}" target="_blank"
+        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola PAR C&O, me interesa encargar el modelo próximo: ' + item.nombre)}" target="_blank"
            class="shrink-0 text-xs uppercase tracking-wider px-3.5 py-2 rounded-full border border-gold text-gold hover:bg-gold hover:text-black transition">
           Pedir
         </a>
@@ -493,7 +435,7 @@ function updateCartQty(key, delta) {
 }
 
 function saveCart() {
-  localStorage.setItem('atelier_cart', JSON.stringify(cart));
+  localStorage.setItem('parco_cart', JSON.stringify(cart));
   updateCartUI();
 }
 
@@ -511,7 +453,7 @@ function updateCartUI() {
 
   const container = document.getElementById('cart-items');
   if (cart.length === 0) {
-    container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-12">Tu carrito está vacío. Explora nuestra colección para agregar pares.</p>`;
+    container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-12">Tu carrito está vacío. Explora la colección de PAR C&O para agregar pares.</p>`;
     return;
   }
 
@@ -558,12 +500,12 @@ function checkoutWhatsApp() {
     colors: ['#C5A059', '#10B981', '#FFFFFF', '#18181B']
   });
 
-  showToast('¡Felicidades! Preparando tu pedido para WhatsApp...');
+  showToast('¡Felicidades! Preparando tu pedido para PAR C&O...');
 
   const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
   const totalPrice = cart.reduce((acc, i) => acc + (i.precio * i.qty), 0);
 
-  let lines = ['¡Hola! Me gustaría realizar el siguiente pedido desde la web:', ''];
+  let lines = ['¡Hola PAR C&O! Me gustaría realizar el siguiente pedido desde la web:', ''];
   cart.forEach((item, idx) => {
     lines.push(`${idx + 1}. *${item.nombre}*`);
     lines.push(`   • Talla: ${item.talla} MX | Cantidad: ${item.qty}`);
@@ -623,6 +565,11 @@ function renderAdminPanel() {
   document.getElementById('stat-breakdown').textContent = `${countP} Prem / ${countO} Ofer / ${countE} Est`;
 
   const tbody = document.getElementById('admin-table-body');
+  if (allProducts.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-zinc-500 text-xs">Aún no hay pares registrados. Usa el formulario para agregar el primero.</td></tr>`;
+    return;
+  }
+
   tbody.innerHTML = allProducts.map(p => `
     <tr>
       <td class="py-3.5 pr-3 flex items-center gap-3">
@@ -651,7 +598,7 @@ function renderAdminPanel() {
 async function handleCreateProduct(e) {
   e.preventDefault();
   if (!supabaseClient) {
-    alert('Pega primero tu SUPABASE_ANON_KEY en app.js para guardar en la nube.');
+    alert('No se pudo inicializar Supabase.');
     return;
   }
 
@@ -690,7 +637,7 @@ async function handleCreateProduct(e) {
     if (insertError) throw insertError;
 
     e.target.reset();
-    showToast('¡Tenis registrado con éxito!');
+    showToast('¡Tenis registrado con éxito en PAR C&O!');
     await loadProducts();
   } catch (err) {
     console.error(err);
@@ -703,7 +650,7 @@ async function handleCreateProduct(e) {
 
 async function updateProductStock(id, newStock) {
   if (newStock < 0) return;
-  if (!supabaseClient) return showToast('Conecta tu ANON KEY para editar stock en vivo');
+  if (!supabaseClient) return showToast('Conecta Supabase para editar stock en vivo');
 
   await supabaseClient.from('tenis').update({ stock: newStock }).eq('id', id);
   await loadProducts();
@@ -712,7 +659,7 @@ async function updateProductStock(id, newStock) {
 
 async function deleteProduct(id) {
   if (!confirm('¿Seguro que deseas eliminar este modelo del catálogo?')) return;
-  if (!supabaseClient) return showToast('Conecta tu ANON KEY para eliminar');
+  if (!supabaseClient) return showToast('Conecta Supabase para eliminar');
 
   await supabaseClient.from('tenis').delete().eq('id', id);
   await loadProducts();
