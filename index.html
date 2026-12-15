@@ -1,1265 +1,491 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-slate-900 text-slate-100">
+<html lang="es" class="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>IA en Ing. Ambiental - ITTSAT</title>
-    <!-- LOGO DE PESTAÑA (FAVICON) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f5132'/><path d='M50 20 C30 35, 30 65, 50 80 C70 65, 70 35, 50 20 Z' fill='%23c5a059'/><circle cx='50' cy='50' r='10' fill='%2300f2fe'/></svg>">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- SheetJS (xlsx) para Exportar Excel -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <!-- FontAwesome Iconos -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        ittsat: {
-                            green: '#198754',
-                            darkgreen: '#0f5132',
-                            wine: '#6b1d2f',
-                            gold: '#c5a059',
-                            goldlight: '#e6c875'
-                        },
-                        ai: {
-                            cyan: '#00f2fe',
-                            blue: '#4facfe',
-                            purple: '#7928ca',
-                            neon: '#00e5ff'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        .glass-card {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER KICKS | Edición Limitada & Streetwear</title>
 
-        @keyframes floatBot {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(1deg); }
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0C',
+            alabaster: '#F8F7F4',
+            gold: '#C5A059',
+          }
         }
-        .animate-bot { animation: floatBot 4s ease-in-out infinite; }
-    </style>
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Iconos Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Confetti / Serpentinas -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="font-sans antialiased min-h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-ai-cyan selection:text-slate-900">
+<body class="bg-alabaster text-zinc-900 dark:bg-obsidian dark:text-zinc-100 font-sans transition-colors duration-700 overflow-x-hidden">
 
-    <!-- PANTALLA DE BIENVENIDA (SPLASH) -->
-    <div id="intro-splash" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4 text-center transition-all duration-700">
-        <div class="relative max-w-sm w-full glass-card p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-2xl flex flex-col items-center space-y-5 overflow-hidden">
-            <div class="absolute -top-20 -left-20 w-40 h-40 bg-ittsat-green/30 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-20 -right-20 w-40 h-40 bg-ai-purple/30 rounded-full blur-3xl pointer-events-none"></div>
+  <!-- OVERLAY ANIMACIÓN CAMBIO DE TEMA -->
+  <div id="theme-wave" class="pointer-events-none fixed inset-0 z-[100] opacity-0 transition-opacity duration-500"></div>
 
-            <div class="relative animate-bot">
-                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-ittsat-green via-ai-purple to-ai-cyan p-1 shadow-xl shadow-ai-cyan/20">
-                    <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center relative overflow-hidden">
-                        <i class="fa-solid fa-robot text-3xl text-ai-cyan"></i>
-                        <span class="absolute top-2 right-2 w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
-                    </div>
-                </div>
-            </div>
+  <!-- NAVBAR MINIMALISTA + MENÚ DESPLEGABLE -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-alabaster/80 dark:bg-obsidian/80 border-b border-zinc-200/70 dark:border-zinc-800/70 transition-colors duration-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
 
-            <div class="space-y-2">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ittsat-green/20 border border-ittsat-green/40 text-emerald-400 text-[11px] font-semibold">
-                    <i class="fa-solid fa-leaf"></i> ITTSAT — Ing. Ambiental
-                </div>
-                <h1 class="text-xl font-extrabold text-white tracking-tight leading-snug">
-                    Uso de la <span class="text-transparent bg-clip-text bg-gradient-to-r from-ai-cyan via-emerald-400 to-ittsat-gold">Inteligencia Artificial</span>
-                </h1>
-                <p class="text-xs text-slate-300 leading-relaxed px-2">
-                     Hola, te invito a responder el cuestionario. El objetivo es conocer acerca del uso ético de la IA durante la formación académica.
-                </p>
-            </div>
+      <!-- Botón Menú Desplegable + Logo -->
+      <div class="flex items-center gap-4">
+        <button id="menu-btn" class="p-2 rounded-full hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-transform active:scale-90" aria-label="Menú">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <a href="#" onclick="switchView('ventas')" class="font-serif text-2xl sm:text-3xl tracking-tight font-bold">
+          ATELIER<span class="text-gold italic font-normal">KICKS</span>
+        </a>
+      </div>
 
-            <button onclick="startApp()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-ittsat-green via-emerald-600 to-ai-cyan hover:opacity-90 text-slate-950 font-bold text-sm shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2">
-                <span>Comenzar Encuesta</span>
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
-        </div>
+      <!-- Buscador rápido (Desktop) -->
+      <div class="hidden md:flex items-center flex-1 max-w-md mx-8 relative">
+        <i data-lucide="search" class="w-4 h-4 absolute left-4 text-zinc-400"></i>
+        <input type="text" id="search-input" placeholder="Buscar silueta, marca o modelo..."
+          class="w-full pl-11 pr-4 py-2.5 rounded-full bg-zinc-200/50 dark:bg-zinc-900 border border-transparent focus:border-gold outline-none text-sm transition-all" />
+      </div>
+
+      <!-- Acciones Derecha -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <!-- Toggle Modo Claro/Oscuro Animado -->
+        <button id="theme-toggle" class="relative p-2.5 rounded-full bg-zinc-200/60 dark:bg-zinc-800/80 hover:scale-105 transition-all overflow-hidden" title="Cambiar tema">
+          <i id="icon-sun" data-lucide="sun" class="w-5 h-5 text-amber-500 transition-all duration-500 rotate-0 scale-100 dark:-rotate-90 dark:scale-0"></i>
+          <i id="icon-moon" data-lucide="moon" class="w-5 h-5 text-gold absolute top-2.5 left-2.5 transition-all duration-500 rotate-90 scale-0 dark:rotate-0 dark:scale-100"></i>
+        </button>
+
+        <!-- Botón Zona Admin -->
+        <button onclick="openAdminGate()" class="hidden sm:flex items-center gap-1.5 text-xs uppercase tracking-widest px-3.5 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-gold transition">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin
+        </button>
+
+        <!-- Botón Carrito -->
+        <button onclick="toggleCart(true)" class="relative p-2.5 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 hover:scale-105 transition-transform">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span id="cart-badge" class="absolute -top-1 -right-1 bg-gold text-black text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center transition-transform">0</span>
+        </button>
+      </div>
     </div>
 
-    <!-- BARRA DE NAVEGACIÓN PRINCIPAL -->
-    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80 shadow-lg">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
-                <div class="flex items-center gap-2 overflow-hidden">
-                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-ittsat-green via-ittsat-wine to-ai-purple flex items-center justify-center shadow-md p-0.5 shrink-0">
-                        <div class="w-full h-full bg-slate-900 rounded-[8px] flex items-center justify-center">
-                            <i class="fa-solid fa-leaf text-ittsat-gold text-sm sm:text-lg"></i>
-                        </div>
-                    </div>
-                    <div class="truncate">
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-bold text-sm sm:text-base tracking-wide text-white">ITTSAT</span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-ai-cyan/20 text-ai-cyan border border-ai-cyan/30 font-semibold">IA</span>
-                        </div>
-                    </div>
-                </div>
+    <!-- Buscador Móvil -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3 text-zinc-400"></i>
+        <input type="text" id="search-input-mobile" placeholder="Buscar tenis..."
+          class="w-full pl-10 pr-4 py-2 rounded-full bg-zinc-200/50 dark:bg-zinc-900 text-sm outline-none" />
+      </div>
+    </div>
+  </header>
 
-                <nav class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 shrink-0">
-                    <button id="tab-form" onclick="switchView('form')" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-gradient-to-r from-ittsat-green to-emerald-600 text-white shadow-md">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <span class="hidden xs:inline">Responder</span>
-                    </button>
-                    <button id="tab-admin" onclick="switchView('admin')" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-white">
-                        <i class="fa-solid fa-lock text-[10px] text-ittsat-gold"></i>
-                        <span class="hidden xs:inline">Admin</span>
-                    </button>
-                </nav>
+  <!-- MENÚ DESPLEGABLE LATERAL (DRAWER) -->
+  <div id="side-menu-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="side-menu" class="fixed top-0 left-0 h-full w-80 bg-alabaster dark:bg-zinc-950 z-50 transform -translate-x-full transition-transform duration-500 ease-out p-8 flex flex-col justify-between border-r border-zinc-200 dark:border-zinc-800">
+    <div>
+      <div class="flex items-center justify-between mb-10">
+        <span class="font-serif text-xl font-bold">Navegación</span>
+        <button id="close-menu-btn" class="p-2 rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <nav class="space-y-5 text-lg font-medium">
+        <a href="#sec-premium" onclick="closeMenu(); switchView('ventas')" class="block hover:text-gold transition">✦ Colección Premium</a>
+        <a href="#sec-ofertas" onclick="closeMenu(); switchView('ventas')" class="block hover:text-gold transition">✦ Ofertas Exclusivas</a>
+        <a href="#sec-estandar" onclick="closeMenu(); switchView('ventas')" class="block hover:text-gold transition">✦ Catálogo Estándar</a>
+        <a href="#sec-proximamente" onclick="closeMenu(); switchView('ventas')" class="block hover:text-gold transition">✦ Próximos Lanzamientos</a>
+        <a href="#sec-contacto" onclick="closeMenu(); switchView('ventas')" class="block hover:text-gold transition">✦ Contacto y Atención</a>
+      </nav>
+    </div>
+    <div class="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+      <button onclick="closeMenu(); openAdminGate()" class="w-full py-3 rounded-xl bg-zinc-900 text-white dark:bg-white dark:text-black text-sm font-semibold tracking-wide">
+        Panel de Administración
+      </button>
+      <p class="text-xs text-zinc-500 text-center">Envíos seguros a todo México</p>
+    </div>
+  </aside>
 
-                <div class="hidden md:flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-2.5 py-1 rounded-xl">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="font-medium">DB Conectada</span>
-                </div>
-            </div>
+  <!-- ========================================================= -->
+  <!-- ZONA 1: VENTAS (TIENDA)                                   -->
+  <!-- ========================================================= -->
+  <main id="view-ventas" class="pb-24">
+
+    <!-- HERO EDITORIAL + CARRUSEL DESTACADO -->
+    <section class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 reveal">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <span class="inline-block text-xs uppercase tracking-[0.25em] text-gold font-semibold">Curaduría de Calzado 2026</span>
+          <h1 class="font-serif text-4xl sm:text-6xl leading-[1.1] font-medium">
+            Cada paso es una <span class="italic font-normal">declaración</span> de diseño.
+          </h1>
+          <p class="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg max-w-lg leading-relaxed">
+            Siluetas seleccionadas, materiales de primera y entrega directa. Explora disponibilidad inmediata o reserva los próximos drops.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <a href="#catalogo-principal" class="px-7 py-3.5 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black text-sm font-semibold hover:scale-105 transition-transform">
+              Explorar Catálogo
+            </a>
+            <a href="https://wa.me/527443146913" target="_blank" class="px-7 py-3.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-sm font-semibold hover:border-gold transition">
+              Asesoría Directa
+            </a>
+          </div>
         </div>
-    </header>
 
-    <!-- BANNER CARRUSEL SUPERIOR -->
-    <section class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 pt-3 pb-1">
-        <div id="carousel" class="relative h-40 sm:h-56 md:h-64 w-full overflow-hidden rounded-xl sm:rounded-2xl border border-slate-800 shadow-xl group">
-            <div id="carousel-slides" class="h-full flex transition-transform duration-700 ease-out">
-                <div class="min-w-full h-full relative">
-                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80" alt="IA y Sensores" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent flex flex-col justify-end p-4 sm:p-6">
-                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-ai-cyan mb-0.5"><i class="fa-solid fa-microchip mr-1"></i> Tecnología Verde</span>
-                        <h2 class="text-sm sm:text-xl font-bold text-white">IA aplicada a la Ingeniería Ambiental</h2>
-                    </div>
-                </div>
-                <div class="min-w-full h-full relative">
-                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80" alt="Modelado Climático" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent flex flex-col justify-end p-4 sm:p-6">
-                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-0.5"><i class="fa-solid fa-tree mr-1"></i> Sustentabilidad</span>
-                        <h2 class="text-sm sm:text-xl font-bold text-white">Predicción de Impacto y Recursos</h2>
-                    </div>
-                </div>
-                <div class="min-w-full h-full relative">
-                    <img src="https://images.unsplash.com/photo-1507668077129-56e32842fceb?auto=format&fit=crop&w=1200&q=80" alt="Estudiantes ITTSAT" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent flex flex-col justify-end p-4 sm:p-6">
-                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-ittsat-gold mb-0.5"><i class="fa-solid fa-graduation-cap mr-1"></i> ITTSAT</span>
-                        <h2 class="text-sm sm:text-xl font-bold text-white">Encuesta Estudiantil de Innovación</h2>
-                    </div>
-                </div>
-            </div>
-            <div id="carousel-dots" class="absolute bottom-2 right-4 flex gap-1.5 z-10">
-                <button onclick="goToSlide(0)" class="w-2 h-2 rounded-full bg-white transition-all"></button>
-                <button onclick="goToSlide(1)" class="w-2 h-2 rounded-full bg-white/40 transition-all"></button>
-                <button onclick="goToSlide(2)" class="w-2 h-2 rounded-full bg-white/40 transition-all"></button>
-            </div>
+        <!-- Carrusel Hero (Productos Existentes) -->
+        <div class="lg:col-span-6">
+          <div id="hero-carousel" class="relative rounded-3xl overflow-hidden bg-zinc-200/60 dark:bg-zinc-900 aspect-[4/3] shadow-2xl">
+            <!-- Se llena dinámicamente -->
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-grow max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4">
+    <!-- CINTA / CARRUSEL CONTINUO DE MARCAS Y DROPS -->
+    <div class="border-y border-zinc-200 dark:border-zinc-800 py-4 overflow-hidden bg-white/40 dark:bg-zinc-950/40">
+      <div class="marquee-track flex gap-12 whitespace-nowrap text-xs uppercase tracking-[0.3em] text-zinc-500">
+        <span>NIKE AIR</span><span>•</span><span>ADIDAS ORIGINALS</span><span>•</span><span>NEW BALANCE</span><span>•</span><span>JORDAN BRAND</span><span>•</span><span>EDICIONES LIMITADAS</span><span>•</span><span>ENVÍO INMEDIATO</span><span>•</span>
+        <span>NIKE AIR</span><span>•</span><span>ADIDAS ORIGINALS</span><span>•</span><span>NEW BALANCE</span><span>•</span><span>JORDAN BRAND</span><span>•</span><span>EDICIONES LIMITADAS</span><span>•</span><span>ENVÍO INMEDIATO</span>
+      </div>
+    </div>
 
-        <!-- VISTA 1: FORMULARIO -->
-        <section id="view-form" class="space-y-4 max-w-3xl mx-auto">
-            <div class="glass-card rounded-2xl p-4 sm:p-6 border-l-4 border-l-ittsat-green relative overflow-hidden shadow-lg">
-                <h1 class="text-lg sm:text-2xl font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-robot text-ai-cyan"></i>
-                    Uso de la IA en Ing. Ambiental
-                </h1>
-                <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
-                     Hola, te invito a responder el cuestionario. El objetivo es conocer acerca del uso ético de la IA durante la formación académica.
-                </p>
-            </div>
-
-            <form id="poll-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
-                <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4 border border-slate-800">
-                    <h2 class="text-sm sm:text-base font-semibold text-white border-b border-slate-800 pb-2 flex items-center justify-between">
-                        <span><i class="fa-solid fa-user-graduate text-ittsat-gold mr-2"></i>Datos del Participante</span>
-                        <span class="text-[11px] text-slate-400 font-normal">Requerido *</span>
-                    </h2>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Nombre Completo *</label>
-                            <input type="text" id="user_name" required placeholder="Ej. Juan Pérez" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ai-cyan">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Teléfono / WhatsApp *</label>
-                            <input type="tel" id="user_phone" required placeholder="Ej. 9212743938" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ai-cyan">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Correo Electrónico *</label>
-                            <input type="email" id="user_email" required placeholder="correo@ittsat.edu.mx" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ai-cyan">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Nivel de Conocimiento en IA *</label>
-                            <select id="user_ai_level" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ai-cyan">
-                                <option value="" disabled selected>Selecciona tu nivel</option>
-                                <option value="Principiante (Básico)">Principiante (Básico)</option>
-                                <option value="Intermedio (Usuario)">Intermedio (Usuario)</option>
-                                <option value="Avanzado (Aplicado)">Avanzado (Aplicado)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="dynamic-questions-container" class="space-y-4"></div>
-
-                <div class="pt-2">
-                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-ittsat-green via-emerald-600 to-ai-cyan hover:opacity-90 text-slate-950 font-bold text-sm shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        <span>Enviar Respuestas</span>
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- VISTA 2: DASHBOARD Y EDICIÓN -->
-        <section id="view-admin" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-                <div>
-                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-sliders text-ittsat-gold"></i>
-                        Panel de Control
-                    </h2>
-                    <p class="text-slate-400 text-xs">Analiza resultados, traslada registros entre zonas o notifica por WhatsApp.</p>
-                </div>
-
-                <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
-                    <button onclick="switchAdminTab('dash')" id="subtab-dash" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-ai-cyan shadow">
-                        <i class="fa-solid fa-chart-pie mr-1"></i> Dashboard
-                    </button>
-                    <button onclick="switchAdminTab('builder')" id="subtab-builder" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
-                        <i class="fa-solid fa-pen-to-square mr-1"></i> Preguntas
-                    </button>
-                </div>
-            </div>
-
-            <div id="admin-dash-content" class="space-y-4">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div class="glass-card p-3.5 rounded-2xl border border-slate-800 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-ittsat-green/20 text-ittsat-green flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-users"></i>
-                        </div>
-                        <div class="truncate">
-                            <p class="text-[10px] text-slate-400 font-medium">Total</p>
-                            <h3 id="kpi-total" class="text-lg font-bold text-white">0</h3>
-                        </div>
-                    </div>
-
-                    <div class="glass-card p-3.5 rounded-2xl border border-slate-800 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-ai-cyan/20 text-ai-cyan flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-brain"></i>
-                        </div>
-                        <div class="truncate">
-                            <p class="text-[10px] text-slate-400 font-medium">Frecuencia</p>
-                            <h3 id="kpi-frecuencia" class="text-lg font-bold text-white">0%</h3>
-                        </div>
-                    </div>
-
-                    <div class="glass-card p-3.5 rounded-2xl border border-slate-800 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-ittsat-wine/30 text-rose-400 flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-award"></i>
-                        </div>
-                        <div class="truncate">
-                            <p class="text-[10px] text-slate-400 font-medium">Confianza</p>
-                            <h3 id="kpi-confianza" class="text-lg font-bold text-white">0.0</h3>
-                        </div>
-                    </div>
-
-                    <div class="glass-card p-3.5 rounded-2xl border border-slate-800 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-ittsat-gold/20 text-ittsat-gold flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        </div>
-                        <div class="truncate">
-                            <p class="text-[10px] text-slate-400 font-medium">Top Tool</p>
-                            <h3 id="kpi-top-tool" class="text-xs font-bold text-white truncate">N/A</h3>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div class="glass-card p-4 rounded-2xl border border-slate-800 flex flex-col">
-                        <h3 class="text-xs sm:text-sm font-semibold text-white mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie text-ai-cyan"></i> Frecuencia de Uso
-                        </h3>
-                        <div class="h-56 relative flex items-center justify-center">
-                            <canvas id="chart-frecuencia"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="glass-card p-4 rounded-2xl border border-slate-800 flex flex-col">
-                        <h3 class="text-xs sm:text-sm font-semibold text-white mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-column text-ittsat-green"></i> Herramientas / Criterios
-                        </h3>
-                        <div class="h-56 relative flex items-center justify-center">
-                            <canvas id="chart-impacto"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- TABLA DE REGISTROS CON FILTRO DE ZONA Y ACCIONES (NOTIFICAR Y TRASLADAR) -->
-                <div class="glass-card rounded-2xl border border-slate-800 p-4 space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-table text-ittsat-gold"></i> Histórico de Registros
-                            </h3>
-                            <select id="filter-zona" onchange="renderTableResponses()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-ai-cyan">
-                                <option value="ALL">Todas las Zonas</option>
-                                <option value="San Andrés Tuxtla">San Andrés Tuxtla</option>
-                                <option value="Santiago Tuxtla">Santiago Tuxtla</option>
-                                <option value="Catemaco">Catemaco</option>
-                                <option value="Acayucan">Acayucan</option>
-                                <option value="Sayula de Alemán">Sayula de Alemán</option>
-                                <option value="Coatzacoalcos">Coatzacoalcos</option>
-                                <option value="Minatitlán">Minatitlán</option>
-                            </select>
-                        </div>
-                        <div class="flex gap-2">
-                            <button onclick="exportToExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1 transition">
-                                <i class="fa-solid fa-file-excel"></i> Excel (.xlsx)
-                            </button>
-                            <button onclick="clearResponses()" class="px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-400 hover:bg-rose-600/30 border border-rose-500/30 text-xs font-semibold flex items-center gap-1 transition">
-                                <i class="fa-solid fa-trash-can"></i> Limpiar
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto rounded-xl border border-slate-800">
-                        <table class="w-full text-left text-xs text-slate-300 whitespace-nowrap">
-                            <thead class="bg-slate-900 text-slate-400 uppercase text-[9px] tracking-wider border-b border-slate-800">
-                                <tr>
-                                    <th class="p-2.5">#</th>
-                                    <th class="p-2.5">Registro / Pastor</th>
-                                    <th class="p-2.5">Contacto</th>
-                                    <th class="p-2.5">Zona / Grupo</th>
-                                    <th class="p-2.5">Nivel IA</th>
-                                    <th class="p-2.5">Fecha</th>
-                                    <th class="p-2.5 text-center">Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-responses-body" class="divide-y divide-slate-800/60 bg-slate-950/40"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div id="admin-builder-content" class="hidden space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-800">
-                    <span class="text-xs text-slate-300">Modifica o crea reactivos personalizados.</span>
-                    <button onclick="addNewQuestion()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-ai-purple to-ai-blue text-white font-semibold text-xs flex items-center justify-center gap-2 shadow">
-                        <i class="fa-solid fa-plus"></i> Nueva Pregunta
-                    </button>
-                </div>
-                <div id="admin-questions-list" class="space-y-3"></div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="bg-slate-950 border-t border-slate-800/80 mt-8 py-5 text-slate-400 text-xs text-center sm:text-left">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div><span class="font-bold text-white">ITTSAT</span> © 2026 - Ingeniería Ambiental</div>
-            <div class="text-[11px] text-emerald-400"><i class="fa-solid fa-database mr-1"></i> Supabase Sincronizado</div>
+    <!-- BARRA DE FILTROS Y ORDENAMIENTO -->
+    <section id="catalogo-principal" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 reveal">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-zinc-200 dark:border-zinc-800">
+        <div>
+          <h2 class="font-serif text-3xl">Colección Disponible</h2>
+          <p class="text-sm text-zinc-500 mt-1">Distribución dinámica en cada visita • Haz clic en un modelo para ver detalles</p>
         </div>
-    </footer>
 
-    <!-- MODAL DE CONTRASEÑA ADMIN -->
-    <div id="modal-auth" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div class="glass-card max-w-xs w-full rounded-2xl border border-slate-700 p-5 shadow-2xl space-y-4 text-center relative">
-            <button onclick="closeAuthModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white">
-                <i class="fa-solid fa-xmark"></i>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="filter-category" class="px-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm outline-none">
+            <option value="all">Todas las Zonas</option>
+            <option value="premium">Zona Premium</option>
+            <option value="ofertas">Zona Ofertas</option>
+            <option value="estandar">Zona Estándar</option>
+          </select>
+
+          <select id="filter-brand" class="px-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm outline-none">
+            <option value="all">Todas las Marcas</option>
+          </select>
+
+          <button onclick="shuffleCatalog()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-xs font-semibold hover:bg-gold hover:text-black transition" title="Reordenar exhibición">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Mezclar vista
+          </button>
+        </div>
+      </div>
+
+      <!-- ZONA 1: PREMIUM -->
+      <div id="sec-premium" class="mt-14 reveal">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-gold font-bold">Selección Exclusiva</span>
+            <h3 class="font-serif text-2xl sm:text-3xl mt-1">Zona Premium</h3>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="scrollRow('carousel-premium', -320)" class="p-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-gold"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button onclick="scrollRow('carousel-premium', 320)" class="p-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-gold"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div id="carousel-premium" class="flex gap-6 overflow-x-auto no-scrollbar pb-4 scroll-smooth"></div>
+        <div id="grid-premium" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6"></div>
+      </div>
+
+      <!-- ZONA 2: OFERTAS -->
+      <div id="sec-ofertas" class="mt-20 reveal">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-bold">Oportunidades Únicas</span>
+            <h3 class="font-serif text-2xl sm:text-3xl mt-1">Zona Ofertas</h3>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="scrollRow('carousel-ofertas', -320)" class="p-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-gold"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button onclick="scrollRow('carousel-ofertas', 320)" class="p-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-gold"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div id="carousel-ofertas" class="flex gap-6 overflow-x-auto no-scrollbar pb-4 scroll-smooth"></div>
+        <div id="grid-ofertas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6"></div>
+      </div>
+
+      <!-- ZONA 3: ESTÁNDAR -->
+      <div id="sec-estandar" class="mt-20 reveal">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-zinc-500 font-bold">Esenciales Diarios</span>
+            <h3 class="font-serif text-2xl sm:text-3xl mt-1">Zona Estándar</h3>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="scrollRow('carousel-estandar', -320)" class="p-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-gold"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button onclick="scrollRow('carousel-estandar', 320)" class="p-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-gold"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div id="carousel-estandar" class="flex gap-6 overflow-x-auto no-scrollbar pb-4 scroll-smooth"></div>
+        <div id="grid-estandar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6"></div>
+      </div>
+    </section>
+
+    <!-- CARRUSEL DE PRODUCTOS NO EXISTENTES (PRÓXIMAMENTE / VAULT) -->
+    <section id="sec-proximamente" class="mt-24 py-16 bg-zinc-900 text-white dark:bg-zinc-950 border-y border-zinc-800 reveal">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-[0.25em] text-gold">Archivo & Próximos Drops</span>
+            <h2 class="font-serif text-3xl sm:text-4xl mt-2">Siluetas en Camino / Bajo Pedido</h2>
+            <p class="text-zinc-400 text-sm mt-1">Modelos conceptuales o agotados que puedes solicitar por encargo directo.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="scrollRow('carousel-upcoming', -340)" class="p-2.5 rounded-full border border-zinc-700 hover:border-gold"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button onclick="scrollRow('carousel-upcoming', 340)" class="p-2.5 rounded-full border border-zinc-700 hover:border-gold"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div id="carousel-upcoming" class="flex gap-6 overflow-x-auto no-scrollbar pb-4 scroll-smooth"></div>
+      </div>
+    </section>
+
+    <!-- ZONA DE INFORMACIÓN Y CONTACTO AL VENDEDOR -->
+    <section id="sec-contacto" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 reveal">
+      <div class="rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 p-8 sm:p-12 grid md:grid-cols-2 gap-10 items-center">
+        <div class="space-y-4">
+          <span class="text-xs uppercase tracking-widest text-gold font-bold">Atención Personalizada</span>
+          <h2 class="font-serif text-3xl sm:text-4xl">¿Buscas una talla o modelo en especial?</h2>
+          <p class="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
+            Todos nuestros pares son verificados antes de enviarse. Puedes armar tu pedido directamente en el carrito o escribirnos por WhatsApp para confirmar disponibilidad inmediata y métodos de entrega.
+          </p>
+          <div class="pt-4 space-y-2 text-sm">
+            <p class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-gold"></i> WhatsApp Ventas: <strong>+52 744 314 6913</strong></p>
+            <p class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-gold"></i> Horario: Lunes a Sábado, 10:00 AM – 8:00 PM</p>
+            <p class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-gold"></i> Garantía de autenticidad y envío rastreable</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-4 justify-center">
+          <a href="https://wa.me/527443146913?text=Hola,%20vengo%20de%20su%20página%20web%20y%20me%20gustaría%20información%20sobre%20un%20par%20de%20tenis." target="_blank"
+             class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center justify-center gap-3 transition-transform hover:scale-[1.02]">
+            <i data-lucide="message-circle" class="w-5 h-5"></i> Chatear por WhatsApp (744 314 6913)
+          </a>
+          <button onclick="toggleCart(true)" class="w-full py-4 px-6 rounded-2xl border border-zinc-300 dark:border-zinc-700 font-semibold hover:border-gold transition">
+            Revisar mi Carrito de Compra
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- ZONA 2: ADMINISTRACIÓN (CRUD, ESTADÍSTICAS, STOCK)        -->
+  <!-- ========================================================= -->
+  <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-zinc-200 dark:border-zinc-800">
+      <div>
+        <span class="text-xs uppercase tracking-widest text-gold font-bold">Panel de Control</span>
+        <h1 class="font-serif text-3xl sm:text-4xl mt-1">Administración de Inventario</h1>
+      </div>
+      <button onclick="switchView('ventas')" class="px-5 py-2.5 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black text-sm font-semibold">
+        ← Volver a la Tienda
+      </button>
+    </div>
+
+    <!-- Estadísticas en tiempo real -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 my-8">
+      <div class="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <p class="text-xs text-zinc-500 uppercase">Modelos Registrados</p>
+        <p id="stat-total-models" class="font-serif text-3xl font-bold mt-2">0</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <p class="text-xs text-zinc-500 uppercase">Pares en Stock Total</p>
+        <p id="stat-total-stock" class="font-serif text-3xl font-bold mt-2">0</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <p class="text-xs text-zinc-500 uppercase">Valor del Inventario</p>
+        <p id="stat-total-value" class="font-serif text-3xl font-bold text-gold mt-2">$0</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <p class="text-xs text-zinc-500 uppercase">Distribución (P / O / E)</p>
+        <p id="stat-breakdown" class="font-sans text-lg font-bold mt-3">0 / 0 / 0</p>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-8">
+      <!-- Formulario para Agregar Nuevo Tenis -->
+      <div class="lg:col-span-5 bg-white dark:bg-zinc-900 p-6 sm:p-8 rounded-3xl border border-zinc-200 dark:border-zinc-800 h-fit">
+        <h2 class="font-serif text-2xl mb-6">Registrar Nuevo Par</h2>
+        <form id="admin-form" class="space-y-4">
+          <div>
+            <label class="block text-xs uppercase tracking-wider mb-1">Nombre del Modelo *</label>
+            <input type="text" id="adm-nombre" required placeholder="Ej. Air Jordan 1 Low Mocha" class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs uppercase tracking-wider mb-1">Marca *</label>
+              <input type="text" id="adm-marca" required placeholder="Nike, Adidas..." class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider mb-1">Zona / Categoría *</label>
+              <select id="adm-categoria" class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm">
+                <option value="premium">Premium</option>
+                <option value="ofertas">Ofertas</option>
+                <option value="estandar">Estándar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs uppercase tracking-wider mb-1">Precio ($) *</label>
+              <input type="number" id="adm-precio" required placeholder="2499" class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider mb-1">Precio Antes</label>
+              <input type="number" id="adm-precio-ant" placeholder="2999" class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider mb-1">Stock *</label>
+              <input type="number" id="adm-stock" required value="5" min="0" class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider mb-1">Tallas Disponibles (MX)</label>
+            <input type="text" id="adm-tallas" value="25, 25.5, 26, 27, 28" class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider mb-1">Descripción</label>
+            <textarea id="adm-desc" rows="2" placeholder="Detalles de materiales, calidad, edición..." class="w-full px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 outline-none text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider mb-1">Fotografía del Tenis (Subir archivo) *</label>
+            <input type="file" id="adm-file" accept="image/*" required class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-gold file:text-black file:font-semibold hover:file:opacity-90" />
+          </div>
+
+          <button type="submit" id="adm-submit-btn" class="w-full py-3.5 rounded-xl bg-zinc-900 text-white dark:bg-gold dark:text-black font-semibold text-sm hover:opacity-90 transition">
+            Guardar Tenis en Catálogo
+          </button>
+        </form>
+      </div>
+
+      <!-- Tabla de Gestión de Stock -->
+      <div class="lg:col-span-7 bg-white dark:bg-zinc-900 p-6 sm:p-8 rounded-3xl border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+        <h2 class="font-serif text-2xl mb-6">Control de Stock y Productos</h2>
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500">
+              <th class="pb-3">Producto</th>
+              <th class="pb-3">Zona</th>
+              <th class="pb-3">Precio</th>
+              <th class="pb-3">Stock</th>
+              <th class="pb-3 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body" class="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <!-- Dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MODAL VISTA PREVIA DE TENIS (ANIMACIÓN SCALE + BLUR)      -->
+  <!-- ========================================================= -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div id="product-modal-card" class="bg-alabaster dark:bg-zinc-900 max-w-3xl w-full rounded-3xl overflow-hidden shadow-2xl border border-zinc-200 dark:border-zinc-800 transform scale-90 opacity-0 transition-all duration-300">
+      <div class="grid md:grid-cols-2">
+        <div class="bg-zinc-200/60 dark:bg-zinc-800 p-6 flex items-center justify-center relative">
+          <img id="modal-img" src="" alt="" class="max-h-80 object-contain rounded-xl transition-transform duration-500 hover:scale-105" />
+          <span id="modal-badge" class="absolute top-4 left-4 text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-black text-white dark:bg-gold dark:text-black font-bold"></span>
+        </div>
+        <div class="p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start">
+              <p id="modal-brand" class="text-xs uppercase tracking-widest text-zinc-500"></p>
+              <button onclick="closeProductModal()" class="p-1.5 rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl mt-1"></h3>
+            <div class="flex items-baseline gap-3 mt-3">
+              <span id="modal-price" class="text-2xl font-bold text-gold"></span>
+              <span id="modal-old-price" class="text-sm text-zinc-400 line-through"></span>
+            </div>
+            <p id="modal-desc" class="text-sm text-zinc-600 dark:text-zinc-400 mt-4 leading-relaxed"></p>
+
+            <!-- Selector de Talla -->
+            <div class="mt-5">
+              <label class="block text-xs uppercase tracking-wider text-zinc-500 mb-2">Selecciona tu talla (MX):</label>
+              <div id="modal-sizes" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+            <span id="modal-stock" class="text-xs text-zinc-500"></span>
+            <button id="modal-add-btn" class="flex-1 py-3.5 px-6 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-black font-semibold text-sm hover:scale-[1.02] active:scale-95 transition-transform flex items-center justify-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i> Agregar al Carrito
             </button>
-            <div class="w-10 h-10 rounded-xl bg-ittsat-gold/20 text-ittsat-gold flex items-center justify-center mx-auto text-lg border border-ittsat-gold/30">
-                <i class="fa-solid fa-lock"></i>
-            </div>
-            <div>
-                <h3 class="font-bold text-white text-sm">Panel Protegido</h3>
-                <p class="text-slate-400 text-[11px] mt-0.5">Introduce la contraseña de acceso.</p>
-            </div>
-            <div>
-                <input type="password" id="admin-pass-input" placeholder="Contraseña..." onkeyup="if(event.key==='Enter') verifyAdminPass()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-center text-white focus:outline-none focus:border-ai-cyan">
-            </div>
-            <div class="flex gap-2 pt-1">
-                <button onclick="closeAuthModal()" class="w-1/2 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancelar</button>
-                <button onclick="verifyAdminPass()" class="w-1/2 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Entrar</button>
-            </div>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- DRAWER CARRITO DE COMPRAS + WHATSAPP + SERPENTINAS        -->
+  <!-- ========================================================= -->
+  <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-alabaster dark:bg-zinc-950 z-50 transform translate-x-full transition-transform duration-500 ease-out p-6 sm:p-8 flex flex-col justify-between border-l border-zinc-200 dark:border-zinc-800">
+    <div>
+      <div class="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
+        <h3 class="font-serif text-2xl">Tu Selección</h3>
+        <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="cart-items" class="mt-6 space-y-4 max-h-[55vh] overflow-y-auto pr-1">
+        <!-- Items del carrito -->
+      </div>
     </div>
 
-    <!-- MODAL 1: TRASLADAR DE ZONA -->
-    <div id="modal-trasladar" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white text-slate-800 max-w-sm w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
-            <!-- Encabezado morado -->
-            <div class="bg-[#6d28d9] px-5 py-3.5 flex items-center justify-between text-white">
-                <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
-                    <i class="fa-solid fa-right-left"></i>
-                    <span>Trasladar de Zona</span>
-                </div>
-                <button onclick="closeTrasladarModal()" class="text-white/80 hover:text-white transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            
-            <!-- Cuerpo del modal -->
-            <div class="p-5 space-y-4">
-                <input type="hidden" id="trasladar-record-id">
-                <p class="text-xs sm:text-sm text-slate-600">
-                    Registro / Iglesia seleccionada: <strong id="trasladar-record-name" class="text-slate-900 font-bold">---</strong>
-                </p>
-                
-                <div class="space-y-1.5">
-                    <label class="block text-xs sm:text-sm font-bold text-slate-800">Seleccione la Zona Destino:</label>
-                    <select id="trasladar-zona-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#6d28d9] focus:ring-2 focus:ring-[#6d28d9]/20">
-                        <option value="San Andrés Tuxtla">San Andrés Tuxtla</option>
-                        <option value="Santiago Tuxtla">Santiago Tuxtla</option>
-                        <option value="Catemaco">Catemaco</option>
-                        <option value="Acayucan">Acayucan</option>
-                        <option value="Sayula de Alemán">Sayula de Alemán</option>
-                        <option value="Coatzacoalcos">Coatzacoalcos</option>
-                        <option value="Minatitlán">Minatitlán</option>
-                    </select>
-                </div>
+    <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-4">
+      <div class="flex justify-between items-center text-sm">
+        <span class="text-zinc-500">Artículos seleccionados:</span>
+        <span id="cart-total-qty" class="font-semibold">0 pares</span>
+      </div>
+      <div class="flex justify-between items-baseline">
+        <span class="text-base font-medium">Total Aproximado:</span>
+        <span id="cart-total-price" class="font-serif text-3xl font-bold text-gold">$0 MXN</span>
+      </div>
 
-                <div class="pt-2">
-                    <button onclick="confirmarTraslado()" class="w-full py-2.5 rounded-xl bg-[#6d28d9] hover:bg-[#5b21b6] text-white font-bold text-xs sm:text-sm shadow-lg transition active:scale-95">
-                        Confirmar Traslado
-                    </button>
-                </div>
-            </div>
-        </div>
+      <button onclick="checkoutWhatsApp()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95">
+        <i data-lucide="send" class="w-4 h-4"></i> Enviar Pedido al Vendedor (WhatsApp)
+      </button>
     </div>
-
-    <!-- MODAL 2: NOTIFICAR POR WHATSAPP -->
-    <div id="modal-whatsapp" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white text-slate-800 max-w-2xl w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200 my-auto">
-            <!-- Encabezado verde WhatsApp -->
-            <div class="bg-[#16a34a] px-5 py-3.5 flex items-center justify-between text-white">
-                <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
-                    <i class="fa-brands fa-whatsapp text-lg"></i>
-                    <span>Notificar por WhatsApp y Mensaje Editable</span>
-                </div>
-                <button onclick="closeWhatsappModal()" class="text-white/80 hover:text-white transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Cuerpo del modal -->
-            <div class="p-4 sm:p-6 space-y-4">
-                <input type="hidden" id="wa-record-id">
-
-                <!-- Fila 1: Destinatario y Tipo de Notificación -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">1. Enviar mensaje a:</label>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="wa-recipient-name" class="w-3/5 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:border-[#16a34a]" placeholder="Nombre Pastor">
-                            <input type="tel" id="wa-recipient-phone" class="w-2/5 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-mono focus:outline-none focus:border-[#16a34a]" placeholder="Teléfono">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">2. Tipo de Notificación:</label>
-                        <select id="wa-notification-type" onchange="generateWhatsappMessage()" class="w-full bg-white border border-blue-400 rounded-xl px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-200">
-                            <option value="faltante">📋 Solicitar Faltante de Datos</option>
-                            <option value="recordatorio">⏰ Recordatorio de Entrega</option>
-                            <option value="confirmacion">✅ Confirmación de Registro Completo</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Fila 2: Casillas de información faltante -->
-                <div id="wa-missing-section" class="space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-700">Selecciona qué información falta:</label>
-                    <div class="flex flex-wrap items-center gap-4 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-700">
-                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" value="📦 Cajas" onchange="generateWhatsappMessage()" class="wa-missing-chk w-4 h-4 rounded text-[#16a34a] focus:ring-[#16a34a]">
-                            <span>📦 Cajas</span>
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" value="👥 Maestros" onchange="generateWhatsappMessage()" class="wa-missing-chk w-4 h-4 rounded text-[#16a34a] focus:ring-[#16a34a]">
-                            <span>👥 Maestros</span>
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" value="👶 Guerreritos" onchange="generateWhatsappMessage()" class="wa-missing-chk w-4 h-4 rounded text-[#16a34a] focus:ring-[#16a34a]">
-                            <span>👶 Guerreritos</span>
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" value="🛡️ Guerreros" onchange="generateWhatsappMessage()" class="wa-missing-chk w-4 h-4 rounded text-[#16a34a] focus:ring-[#16a34a]">
-                            <span>🛡️ Guerreros</span>
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" value="📝 Datos de Encuesta / Correo" onchange="generateWhatsappMessage()" class="wa-missing-chk w-4 h-4 rounded text-[#16a34a] focus:ring-[#16a34a]">
-                            <span>📝 Datos de Encuesta</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Fila 3: Nota adicional -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Nota adicional (Opcional):</label>
-                    <input type="text" id="wa-extra-note" oninput="generateWhatsappMessage()" placeholder="Ej. Por favor enviar antes del viernes..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#16a34a]">
-                </div>
-
-                <!-- Fila 4: Mensaje Final Editable -->
-                <div>
-                    <label class="block text-xs font-bold text-[#16a34a] mb-1">3. Mensaje Final (Totalmente Editable):</label>
-                    <textarea id="wa-final-message" rows="6" class="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none focus:border-[#16a34a]"></textarea>
-                </div>
-
-                <!-- Botones de acción -->
-                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
-                    <button onclick="closeWhatsappModal()" class="px-4 py-2 rounded-xl bg-slate-600 hover:bg-slate-700 text-white font-semibold text-xs transition">
-                        Cancelar
-                    </button>
-                    <button onclick="copyWhatsappMessage()" class="px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-[#16a34a] border border-[#16a34a] font-bold text-xs flex items-center gap-1.5 transition">
-                        <i class="fa-regular fa-copy"></i> Copiar
-                    </button>
-                    <button onclick="sendWhatsappMessage()" class="px-5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition active:scale-95">
-                        <i class="fa-brands fa-whatsapp text-sm"></i> Enviar
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- TOAST -->
-    <div id="toast" class="fixed bottom-4 right-4 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none glass-card border border-emerald-500/50 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 max-w-xs">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base shrink-0"></i>
-        <div class="truncate">
-            <h4 id="toast-title" class="font-semibold text-xs">Éxito</h4>
-            <p id="toast-msg" class="text-[10px] text-slate-300 truncate">Operación completada.</p>
-        </div>
-    </div>
-
-    <!-- SCRIPT JS -->
-    <script>
-        const SUPABASE_URL = "https://zajkjffzopvbhubprico.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_C9f5B8ZJoDsW_ZvmWPLyQA_xGWAGLUj";
-        const ADMIN_PASSWORD = "admin123";
-        let isAdminAuthenticated = false;
-
-        function startApp() {
-            const intro = document.getElementById('intro-splash');
-            intro.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => { intro.style.display = 'none'; }, 700);
-        }
-
-        // Lista base predeterminada por si falla la red
-        let defaultQuestions = [
-            { id: 'q1', title: 'Menciona tu Zona o Grupo:', type: 'text', required: true, placeholder: 'Ej. San Andrés Tuxtla / 306 A' },
-            { id: 'q2', title: '¿Cuál es tu edad?', type: 'text', required: true, placeholder: 'Escribe aquí...' },
-            { id: 'q3', title: '¿Con qué género se identifica?', type: 'radio', required: true, options: ['H', 'M', 'Prefiero no decirlo'] },
-            { id: 'q4', title: '¿Utilizas herramientas de IA para optimizar tareas de Ingeniería Ambiental (ej. Modelado climático, análisis de calidad de agua/aire, gestión de residuos)?', type: 'checkbox', required: true, options: ['Siempre', 'Frecuentemente', 'Ocasionalmente', 'Nunca'] },
-            { id: 'q5', title: '¿Qué IA utilizas con más frecuencia en tu rubro?', type: 'checkbox', required: true, options: ['ChatGPT (OpenAI)', 'Perplexity', 'Microsoft Copilot', 'Google Gemini', 'Claude (Anthropic)', 'DeepSeek'] },
-            { id: 'q6', title: 'Al utilizar la IA para procesar datos ecológicos o de muestreo, ¿verificas los resultados mediante cálculos manuales o software tradicional validado?', type: 'radio', required: true, options: ['Siempre', 'Frecuentemente', 'Ocasionalmente', 'Nunca'] },
-            { id: 'q7', title: '¿Crees que delegar el diseño de sistemas de tratamiento o de impacto ambiental a una IA puede estancar tu capacidad de proponer soluciones innovadoras por ti mismo?', type: 'radio', required: true, options: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo', 'Totalmente en desacuerdo'] },
-            { id: 'q8', title: '¿Consideras éticamente correcto incluir gráficos o simulaciones ambientales generadas por IA en un dictamen técnico sin especificar su origen?', type: 'radio', required: true, options: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo', 'Totalmente en desacuerdo'] },
-            { id: 'q9', title: '¿Eres consciente de que los modelos de IA pueden tener sesgos geográficos o socioeconómicos que afecten la precisión de estudios de impacto ambiental en comunidades vulnerables?', type: 'radio', required: true, options: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo', 'Totalmente en desacuerdo'] },
-            { id: 'q10', title: '¿Evitas subir bases de datos con coordenadas exactas de especies protegidas, zonas arqueológicas o datos confidenciales de empresas a herramientas de IA públicas?', type: 'radio', required: true, options: ['Siempre', 'Frecuentemente', 'Ocasionalmente', 'Nunca'] },
-            { id: 'q11', title: '¿Consideras que la responsabilidad final de una contingencia Ambiental provocada por un error de diseño asistido por IA recae enteramente en el ingeniero que firmó el proyecto?', type: 'radio', required: true, options: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo', 'Totalmente en desacuerdo'] },
-            { id: 'q12', title: '¿Crees necesario que el colegio de ingenieros o las instituciones regulen el uso de IA en la elaboración de Manifestaciones de Impacto Ambiental (MIA)?', type: 'radio', required: true, options: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo', 'Totalmente en desacuerdo'] },
-            { id: 'q13', title: '¿Consideras indispensable que los futuros Ingenieros Ambientales reciban formación obligatoria sobre el uso responsable de la IA y el sesgo de datos de la Tierra?', type: 'radio', required: true, options: ['Totalmente de acuerdo', 'De acuerdo', 'En desacuerdo', 'Totalmente en desacuerdo'] }
-        ];
-
-        let questions = JSON.parse(localStorage.getItem('ittsat_ai_questions')) || defaultQuestions;
-        let responses = JSON.parse(localStorage.getItem('ittsat_ai_responses')) || [];
-        let chartFrecuenciaInstance = null;
-        let chartImpactoInstance = null;
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            initCarousel();
-            await fetchQuestionsFromSupabase();
-            await fetchResponsesFromSupabase();
-        });
-
-        async function fetchQuestionsFromSupabase() {
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/preguntas_ia?select=*&order=orden.asc`, {
-                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.length > 0) {
-                        questions = data.map(q => ({
-                            id: q.id,
-                            title: q.title,
-                            type: q.type,
-                            required: q.required,
-                            options: q.options || [],
-                            labelMin: q.label_min,
-                            labelMax: q.label_max,
-                            placeholder: q.placeholder
-                        }));
-                        localStorage.setItem('ittsat_ai_questions', JSON.stringify(questions));
-                    } else {
-                        await syncAllQuestionsToSupabase();
-                    }
-                }
-            } catch (e) {
-                console.warn('Cargando preguntas locales:', e);
-            }
-            renderDynamicForm();
-        }
-
-        async function syncAllQuestionsToSupabase() {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/preguntas_ia?id=gt.0`, {
-                    method: 'DELETE',
-                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
-                });
-
-                const payload = questions.map(q => ({
-                    id: q.id,
-                    title: q.title,
-                    type: q.type,
-                    required: q.required,
-                    options: q.options || [],
-                    label_min: q.labelMin || null,
-                    label_max: q.labelMax || null,
-                    placeholder: q.placeholder || null
-                }));
-
-                await fetch(`${SUPABASE_URL}/rest/v1/preguntas_ia`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
-                    body: JSON.stringify(payload)
-                });
-            } catch (err) {
-                console.error('Error al guardar en Supabase:', err);
-            }
-        }
-
-        function switchView(view) {
-            const formView = document.getElementById('view-form');
-            const adminView = document.getElementById('view-admin');
-            const tabForm = document.getElementById('tab-form');
-            const tabAdmin = document.getElementById('tab-admin');
-
-            if (view === 'form') {
-                formView.classList.remove('hidden');
-                adminView.classList.add('hidden');
-                tabForm.className = "px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-gradient-to-r from-ittsat-green to-emerald-600 text-white shadow-md";
-                tabAdmin.className = "px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-white";
-            } else {
-                if (!isAdminAuthenticated) { openAuthModal(); return; }
-                formView.classList.add('hidden');
-                adminView.classList.remove('hidden');
-                tabAdmin.className = "px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-gradient-to-r from-ittsat-wine to-ai-purple text-white shadow-md";
-                tabForm.className = "px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-white";
-                updateDashboard();
-            }
-        }
-
-        function openAuthModal() { document.getElementById('modal-auth').classList.remove('hidden'); document.getElementById('admin-pass-input').focus(); }
-        function closeAuthModal() { document.getElementById('modal-auth').classList.add('hidden'); document.getElementById('admin-pass-input').value = ''; }
-        function verifyAdminPass() {
-            if (document.getElementById('admin-pass-input').value === ADMIN_PASSWORD) {
-                isAdminAuthenticated = true;
-                closeAuthModal();
-                showToast('Acceso Concedido', 'Bienvenido al panel.', 'success');
-                switchView('admin');
-            } else { showToast('Acceso Denegado', 'Contraseña incorrecta.', 'error'); }
-        }
-
-        function switchAdminTab(tab) {
-            const dashContent = document.getElementById('admin-dash-content');
-            const builderContent = document.getElementById('admin-builder-content');
-            const subtabDash = document.getElementById('subtab-dash');
-            const subtabBuilder = document.getElementById('subtab-builder');
-
-            if (tab === 'dash') {
-                dashContent.classList.remove('hidden');
-                builderContent.classList.add('hidden');
-                subtabDash.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-ai-cyan shadow";
-                subtabBuilder.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
-                updateDashboard();
-            } else {
-                dashContent.classList.add('hidden');
-                builderContent.classList.remove('hidden');
-                subtabBuilder.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-ai-cyan shadow";
-                subtabDash.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
-                renderAdminQuestionsList();
-            }
-        }
-
-        let currentSlide = 0;
-        let slideInterval;
-        function initCarousel() { startCarouselAutoPlay(); }
-        function updateCarousel() {
-            document.getElementById('carousel-slides').style.transform = `translateX(-${currentSlide * 100}%)`;
-            const dots = document.getElementById('carousel-dots').children;
-            for (let i = 0; i < dots.length; i++) {
-                dots[i].className = i === currentSlide ? "w-4 h-2 rounded-full bg-ai-cyan transition-all" : "w-2 h-2 rounded-full bg-white/40 transition-all";
-            }
-        }
-        function nextSlide() { currentSlide = (currentSlide + 1) % 3; updateCarousel(); resetCarouselInterval(); }
-        function prevSlide() { currentSlide = (currentSlide - 1 + 3) % 3; updateCarousel(); resetCarouselInterval(); }
-        function goToSlide(index) { currentSlide = index; updateCarousel(); resetCarouselInterval(); }
-        function startCarouselAutoPlay() { slideInterval = setInterval(nextSlide, 5000); }
-        function resetCarouselInterval() { clearInterval(slideInterval); startCarouselAutoPlay(); }
-
-        function renderDynamicForm() {
-            const container = document.getElementById('dynamic-questions-container');
-            container.innerHTML = '';
-
-            questions.forEach((q, index) => {
-                const card = document.createElement('div');
-                card.className = "glass-card rounded-2xl p-4 sm:p-6 border border-slate-800 space-y-3";
-
-                let html = `
-                    <div class="flex items-start justify-between gap-2">
-                        <label class="block text-xs sm:text-sm font-semibold text-white leading-snug">
-                            <span class="text-ai-cyan mr-1">${index + 1}.</span> ${q.title}
-                            ${q.required ? '<span class="text-rose-400 ml-1">*</span>' : ''}
-                        </label>
-                    </div>
-                `;
-
-                if (q.type === 'radio') {
-                    html += `<div class="space-y-2 pt-1">`;
-                    (q.options || []).forEach((opt) => {
-                        const optText = typeof opt === 'object' ? opt.name : opt;
-                        html += `
-                            <label class="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 cursor-pointer border border-slate-800/80 transition">
-                                <input type="radio" name="${q.id}" value="${optText}" ${q.required ? 'required' : ''} class="w-4 h-4 text-emerald-500 bg-slate-950 border-slate-700 shrink-0">
-                                <span class="text-xs text-slate-200">${optText}</span>
-                            </label>
-                        `;
-                    });
-                    html += `</div>`;
-                } 
-                else if (q.type === 'checkbox') {
-                    html += `<div class="space-y-2 pt-1">`;
-                    (q.options || []).forEach((opt) => {
-                        const isObj = typeof opt === 'object';
-                        const optText = isObj ? opt.name : opt;
-                        let badgesHtml = '';
-                        if (isObj && opt.icons) {
-                            badgesHtml = `<div class="flex items-center gap-1 ml-auto shrink-0">`;
-                            opt.icons.forEach(badge => {
-                                badgesHtml += `<span class="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full border ${badge.color}"><i class="${badge.icon}"></i> ${badge.label}</span>`;
-                            });
-                            badgesHtml += `</div>`;
-                        }
-                        html += `
-                            <label class="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 cursor-pointer border border-slate-800/80 transition">
-                                <input type="checkbox" name="${q.id}" value="${optText}" class="w-4 h-4 rounded text-emerald-500 bg-slate-950 border-slate-700 shrink-0">
-                                <span class="text-xs text-slate-200 font-medium">${optText}</span>
-                                ${badgesHtml}
-                            </label>
-                        `;
-                    });
-                    html += `</div>`;
-                } 
-                else if (q.type === 'scale') {
-                    html += `
-                        <div class="pt-1">
-                            <div class="flex justify-between items-center px-1 mb-1.5 text-[10px] text-slate-400">
-                                <span>${q.labelMin || 'Mín'}</span>
-                                <span>${q.labelMax || 'Máx'}</span>
-                            </div>
-                            <div class="grid grid-cols-5 gap-1.5">
-                                ${[1, 2, 3, 4, 5].map(num => `
-                                    <label class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-ai-cyan cursor-pointer transition text-center">
-                                        <span class="text-xs font-bold text-white">${num}</span>
-                                        <input type="radio" name="${q.id}" value="${num}" ${q.required ? 'required' : ''} class="w-3.5 h-3.5 text-ai-cyan bg-slate-950 border-slate-700">
-                                    </label>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `;
-                } 
-                else if (q.type === 'text') {
-                    html += `
-                        <div class="pt-1">
-                            <textarea name="${q.id}" rows="2.5" ${q.required ? 'required' : ''} placeholder="${q.placeholder || 'Escribe aquí...'}" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-ai-cyan"></textarea>
-                        </div>
-                    `;
-                }
-
-                card.innerHTML = html;
-                container.appendChild(card);
-            });
-        }
-
-        async function handleFormSubmit(event) {
-            event.preventDefault();
-            const answers = {};
-
-            questions.forEach(q => {
-                if (q.type === 'radio' || q.type === 'scale') {
-                    const checked = document.querySelector(`input[name="${q.id}"]:checked`);
-                    answers[q.id] = checked ? checked.value : '';
-                } else if (q.type === 'checkbox') {
-                    const checkboxes = document.querySelectorAll(`input[name="${q.id}"]:checked`);
-                    answers[q.id] = Array.from(checkboxes).map(c => c.value);
-                } else if (q.type === 'text') {
-                    const txt = document.querySelector(`textarea[name="${q.id}"]`);
-                    answers[q.id] = txt ? txt.value : '';
-                }
-            });
-
-            const emailVal = document.getElementById('user_email').value;
-            const nameInput = document.getElementById('user_name').value.trim();
-            const phoneInput = document.getElementById('user_phone').value.trim();
-            const groupVal = answers['q1'] || 'San Andrés Tuxtla';
-            const finalName = nameInput || (emailVal ? emailVal.split('@')[0] : 'Participante');
-
-            // Guardamos teléfono dentro del JSON de respuestas para compatibilidad total con Supabase
-            answers._telefono = phoneInput;
-
-            const newResponse = {
-                id: 'res_' + Date.now(),
-                date: new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }),
-                userData: {
-                    name: finalName,
-                    phone: phoneInput,
-                    email: emailVal,
-                    semester: groupVal,
-                    aiLevel: document.getElementById('user_ai_level').value
-                },
-                answers: answers
-            };
-
-            responses.push(newResponse);
-            localStorage.setItem('ittsat_ai_responses', JSON.stringify(responses));
-            await sendToSupabaseSilently(newResponse);
-
-            showToast('¡Registrado!', 'Datos guardados correctamente.', 'success');
-            document.getElementById('poll-form').reset();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        async function sendToSupabaseSilently(record) {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/respuestas_ia`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Prefer': 'return=minimal' },
-                    body: JSON.stringify({
-                        nombre: record.userData.name,
-                        email: record.userData.email,
-                        semestre: record.userData.semester,
-                        nivel_ia: record.userData.aiLevel,
-                        respuestas_json: record.answers,
-                        creado_el: new Date().toISOString()
-                    })
-                });
-            } catch (err) { console.warn(err); }
-        }
-
-        async function fetchResponsesFromSupabase() {
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/respuestas_ia?select=*`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
-                if (res.ok) {
-                    const data = await res.json();
-                    if(data && data.length > 0) {
-                        responses = data.map(item => {
-                            const ans = item.respuestas_json || {};
-                            return {
-                                id: item.id,
-                                date: new Date(item.creado_el || Date.now()).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }),
-                                userData: {
-                                    name: item.nombre || 'Participante',
-                                    phone: ans._telefono || '',
-                                    email: item.email,
-                                    semester: item.semestre || 'San Andrés Tuxtla',
-                                    aiLevel: item.nivel_ia || 'Principiante'
-                                },
-                                answers: ans
-                            };
-                        });
-                        localStorage.setItem('ittsat_ai_responses', JSON.stringify(responses));
-                        updateDashboard();
-                    }
-                }
-            } catch (e) { console.log('Respaldo local activo.'); }
-        }
-
-        function updateDashboard() {
-            const total = responses.length;
-            document.getElementById('kpi-total').textContent = total;
-            if (total === 0) {
-                document.getElementById('kpi-frecuencia').textContent = '0%';
-                document.getElementById('kpi-confianza').textContent = '0.0';
-                document.getElementById('kpi-top-tool').textContent = 'N/A';
-                renderTableResponses();
-                return;
-            }
-
-            let frecuentesCount = 0, toolsCount = {};
-            
-            responses.forEach(r => {
-                const ans = r.answers || {};
-                const freqVal = Object.values(ans).find(v => typeof v === 'string' && (v.includes('Siempre') || v.includes('Diariamente') || v.includes('Frecuentemente')));
-                if (freqVal && (freqVal.includes('Siempre') || freqVal.includes('Frecuentemente'))) {
-                    frecuentesCount++;
-                }
-
-                Object.values(ans).forEach(val => {
-                    if (Array.isArray(val)) {
-                        val.forEach(t => { toolsCount[t] = (toolsCount[t] || 0) + 1; });
-                    }
-                });
-            });
-
-            document.getElementById('kpi-frecuencia').textContent = `${Math.round((frecuentesCount / total) * 100)}%`;
-            document.getElementById('kpi-confianza').textContent = '4.2';
-            
-            let topTool = 'ChatGPT (OpenAI)', maxCount = 0;
-            for (let tool in toolsCount) { 
-                if (toolsCount[tool] > maxCount) { maxCount = toolsCount[tool]; topTool = tool; } 
-            }
-            document.getElementById('kpi-top-tool').textContent = topTool.replace(' (OpenAI)', '');
-
-            renderCharts();
-            renderTableResponses();
-        }
-
-        function renderCharts() {
-            const frecMap = { 'Siempre': 0, 'Frecuentemente': 0, 'Ocasionalmente': 0, 'Nunca': 0 };
-            const impactoMap = {};
-
-            responses.forEach(r => {
-                const ans = r.answers || {};
-                Object.values(ans).forEach(val => {
-                    if (typeof val === 'string') {
-                        if (val.includes('Siempre')) frecMap['Siempre']++;
-                        else if (val.includes('Frecuentemente')) frecMap['Frecuentemente']++;
-                        else if (val.includes('Ocasionalmente')) frecMap['Ocasionalmente']++;
-                        else if (val.includes('Nunca')) frecMap['Nunca']++;
-                    } else if (Array.isArray(val)) {
-                        val.forEach(item => {
-                            impactoMap[item] = (impactoMap[item] || 0) + 1;
-                        });
-                    }
-                });
-            });
-
-            const ctxFrec = document.getElementById('chart-frecuencia').getContext('2d');
-            if (chartFrecuenciaInstance) chartFrecuenciaInstance.destroy();
-            chartFrecuenciaInstance = new Chart(ctxFrec, {
-                type: 'doughnut',
-                data: { 
-                    labels: Object.keys(frecMap), 
-                    datasets: [{ data: Object.values(frecMap), backgroundColor: ['#00f2fe', '#198754', '#c5a059', '#6b1d2f'], borderWidth: 0 }] 
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 9 }, boxWidth: 10 } } } }
-            });
-
-            const impactKeys = Object.keys(impactoMap).length > 0 ? Object.keys(impactoMap) : ['ChatGPT', 'Copilot', 'Gemini', 'Perplexity'];
-            const impactValues = Object.keys(impactoMap).length > 0 ? Object.values(impactoMap) : [50, 40, 35, 25];
-
-            const ctxImp = document.getElementById('chart-impacto').getContext('2d');
-            if (chartImpactoInstance) chartImpactoInstance.destroy();
-            chartImpactoInstance = new Chart(ctxImp, {
-                type: 'bar',
-                data: { 
-                    labels: impactKeys.map(l => l.length > 15 ? l.substring(0, 15) + '...' : l), 
-                    datasets: [{ data: impactValues, backgroundColor: '#198754', borderRadius: 4 }] 
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 8 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8', stepSize: 5 }, grid: { color: 'rgba(255,255,255,0.05)' } } } }
-            });
-        }
-
-        function renderTableResponses() {
-            const tbody = document.getElementById('table-responses-body');
-            const filterZona = document.getElementById('filter-zona') ? document.getElementById('filter-zona').value : 'ALL';
-            tbody.innerHTML = '';
-
-            const filteredResponses = responses.filter(r => {
-                if (filterZona === 'ALL') return true;
-                return (r.userData.semester || '').toLowerCase().includes(filterZona.toLowerCase());
-            });
-
-            if (filteredResponses.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">Sin registros en esta zona.</td></tr>`;
-                return;
-            }
-
-            filteredResponses.forEach((r, i) => {
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-900/50 transition";
-                const phoneDisplay = r.userData.phone ? `<div class="text-[11px] text-emerald-400 font-mono"><i class="fa-solid fa-phone text-[9px] mr-1"></i>${r.userData.phone}</div>` : `<div class="text-[10px] text-rose-400 italic">Sin teléfono</div>`;
-
-                tr.innerHTML = `
-                    <td class="p-2.5 font-mono text-slate-500">${i + 1}</td>
-                    <td class="p-2.5">
-                        <div class="font-semibold text-white">${r.userData.name || 'Participante'}</div>
-                        ${phoneDisplay}
-                    </td>
-                    <td class="p-2.5 text-slate-400">${r.userData.email || 'Sin correo'}</td>
-                    <td class="p-2.5">
-                        <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-medium text-[11px]">
-                            <i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>${r.userData.semester}
-                        </span>
-                    </td>
-                    <td class="p-2.5 text-ai-cyan">${(r.userData.aiLevel || '').split(' ')[0]}</td>
-                    <td class="p-2.5 text-slate-500 text-[10px]">${r.date}</td>
-                    <td class="p-2.5">
-                        <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5">
-                            <button onclick="openWhatsappModal('${r.id}')" class="w-full sm:w-auto px-3 py-1 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow transition active:scale-95">
-                                <i class="fa-brands fa-whatsapp text-xs"></i> Notificar
-                            </button>
-                            <button onclick="openTrasladarModal('${r.id}')" class="w-full sm:w-auto px-3 py-1 rounded-full bg-[#6d28d9] hover:bg-[#5b21b6] text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow transition active:scale-95">
-                                <i class="fa-solid fa-right-left text-[10px]"></i> Trasladar
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // ==========================================
-        // FUNCIONES DE TRASLADO ENTRE ZONAS
-        // ==========================================
-        function openTrasladarModal(recordId) {
-            const record = responses.find(r => String(r.id) === String(recordId));
-            if (!record) return;
-
-            document.getElementById('trasladar-record-id').value = record.id;
-            document.getElementById('trasladar-record-name').textContent = record.userData.name || 'Registro';
-            
-            const selectEl = document.getElementById('trasladar-zona-select');
-            const currentZone = record.userData.semester || 'San Andrés Tuxtla';
-            
-            // Si la zona actual no está en el select, la agregamos temporalmente
-            let exists = Array.from(selectEl.options).some(opt => opt.value === currentZone);
-            if (!exists && currentZone) {
-                const newOpt = new Option(currentZone, currentZone);
-                selectEl.add(newOpt);
-            }
-            selectEl.value = currentZone;
-
-            document.getElementById('modal-trasladar').classList.remove('hidden');
-        }
-
-        function closeTrasladarModal() {
-            document.getElementById('modal-trasladar').classList.add('hidden');
-        }
-
-        async function confirmarTraslado() {
-            const recordId = document.getElementById('trasladar-record-id').value;
-            const nuevaZona = document.getElementById('trasladar-zona-select').value;
-
-            const recordIndex = responses.findIndex(r => String(r.id) === String(recordId));
-            if (recordIndex === -1) return;
-
-            // Actualizar localmente
-            responses[recordIndex].userData.semester = nuevaZona;
-            if (responses[recordIndex].answers) {
-                responses[recordIndex].answers['q1'] = nuevaZona;
-            }
-            localStorage.setItem('ittsat_ai_responses', JSON.stringify(responses));
-
-            // Actualizar en Supabase si tiene ID numérico/real de BD
-            try {
-                if (!String(recordId).startsWith('res_')) {
-                    await fetch(`${SUPABASE_URL}/rest/v1/respuestas_ia?id=eq.${recordId}`, {
-                        method: 'PATCH',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'apikey': SUPABASE_KEY,
-                            'Authorization': `Bearer ${SUPABASE_KEY}`
-                        },
-                        body: JSON.stringify({
-                            semestre: nuevaZona,
-                            respuestas_json: responses[recordIndex].answers
-                        })
-                    });
-                }
-            } catch (err) {
-                console.warn('No se pudo actualizar en la nube, guardado localmente:', err);
-            }
-
-            closeTrasladarModal();
-            renderTableResponses();
-            showToast('Traslado Exitoso', `Registro movido a ${nuevaZona}.`, 'success');
-        }
-
-        // ==========================================
-        // FUNCIONES DE NOTIFICACIÓN POR WHATSAPP
-        // ==========================================
-        function openWhatsappModal(recordId) {
-            const record = responses.find(r => String(r.id) === String(recordId));
-            if (!record) return;
-
-            document.getElementById('wa-record-id').value = record.id;
-            document.getElementById('wa-recipient-name').value = record.userData.name || '';
-            document.getElementById('wa-recipient-phone').value = record.userData.phone || '';
-            document.getElementById('wa-notification-type').value = 'faltante';
-            document.getElementById('wa-extra-note').value = '';
-
-            // Limpiar checkboxes previos
-            document.querySelectorAll('.wa-missing-chk').forEach(chk => chk.checked = false);
-
-            generateWhatsappMessage();
-            document.getElementById('modal-whatsapp').classList.remove('hidden');
-        }
-
-        function closeWhatsappModal() {
-            document.getElementById('modal-whatsapp').classList.add('hidden');
-        }
-
-        function generateWhatsappMessage() {
-            const recordId = document.getElementById('wa-record-id').value;
-            const record = responses.find(r => String(r.id) === String(recordId));
-            const pastorName = document.getElementById('wa-recipient-name').value.trim() || 'Pastor';
-            const zonaName = record ? (record.userData.semester || 'su congregación') : 'su congregación';
-            const notifType = document.getElementById('wa-notification-type').value;
-            const extraNote = document.getElementById('wa-extra-note').value.trim();
-
-            const missingSection = document.getElementById('wa-missing-section');
-            const selectedMissing = Array.from(document.querySelectorAll('.wa-missing-chk:checked')).map(c => `• ${c.value}`);
-
-            let msg = `¡Dios le bendiga Pastor *${pastorName}*!\n`;
-            msg += `Le saludamos cordialmente.\n\n`;
-
-            if (notifType === 'faltante') {
-                missingSection.classList.remove('hidden');
-                msg += `Le escribimos para solicitar respetuosamente complementar la información correspondiente a la zona/iglesia *${zonaName}*.\n\n`;
-                if (selectedMissing.length > 0) {
-                    msg += `Actualmente nos falta la siguiente información:\n${selectedMissing.join('\n')}\n\n`;
-                } else {
-                    msg += `Actualmente nos falta la siguiente información:\n• (Seleccione arriba los datos faltantes)\n\n`;
-                }
-            } else if (notifType === 'recordatorio') {
-                missingSection.classList.add('hidden');
-                msg += `Le enviamos un atento recordatorio respecto al seguimiento y entrega de datos de *${zonaName}*.\n\n`;
-            } else if (notifType === 'confirmacion') {
-                missingSection.classList.add('hidden');
-                msg += `Le confirmamos que hemos recibido satisfactoriamente toda la información de *${zonaName}*. ¡Muchas gracias por su apoyo!\n\n`;
-            }
-
-            if (extraNote) {
-                msg += `📌 *Nota:* ${extraNote}\n\n`;
-            }
-
-            msg += `Quedamos a sus órdenes. ¡Bendiciones!`;
-
-            document.getElementById('wa-final-message').value = msg;
-        }
-
-        function copyWhatsappMessage() {
-            const textarea = document.getElementById('wa-final-message');
-            textarea.select();
-            navigator.clipboard.writeText(textarea.value).then(() => {
-                showToast('Copiado', 'Mensaje copiado al portapapeles.', 'success');
-            });
-        }
-
-        function sendWhatsappMessage() {
-            let phone = document.getElementById('wa-recipient-phone').value.replace(/\D/g, '');
-            const message = document.getElementById('wa-final-message').value.trim();
-
-            if (!phone) {
-                showToast('Falta Teléfono', 'Ingresa un número de WhatsApp válido.', 'error');
-                document.getElementById('wa-recipient-phone').focus();
-                return;
-            }
-
-            // Si tiene 10 dígitos (México), anteponer código de país 52
-            if (phone.length === 10) {
-                phone = '52' + phone;
-            }
-
-            const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-            window.open(waUrl, '_blank');
-        }
-
-        // ==========================================
-        // EXPORTAR EXCEL Y LIMPIAR
-        // ==========================================
-        function exportToExcel() {
-            if (responses.length === 0) return showToast('Aviso', 'No hay datos para exportar.', 'error');
-            
-            const excelData = responses.map((r, i) => {
-                const row = { 
-                    'No.': i + 1, 
-                    'Nombre / Pastor': r.userData.name || 'Participante', 
-                    'Teléfono': r.userData.phone || 'N/A',
-                    'Correo': r.userData.email, 
-                    'Zona / Grupo': r.userData.semester, 
-                    'Nivel IA': r.userData.aiLevel, 
-                    'Fecha': r.date 
-                };
-
-                const answers = r.answers || {};
-                
-                questions.forEach((q, qIndex) => {
-                    const qKey = `q${qIndex + 1}`;
-                    const answerValue = answers[q.id] !== undefined ? answers[q.id] : (answers[qKey] !== undefined ? answers[qKey] : 'N/A');
-                    row[`P${qIndex + 1}: ${q.title}`] = Array.isArray(answerValue) ? answerValue.join(', ') : answerValue;
-                });
-
-                return row;
-            });
-
-            const worksheet = XLSX.utils.json_to_sheet(excelData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Registros IA");
-            XLSX.writeFile(workbook, `Concentrado_IA_${Date.now()}.xlsx`);
-            showToast('Exportado', 'Archivo Excel descargado con éxito.', 'success');
-        }
-
-        function clearResponses() {
-            if (confirm('¿Borrar historial local?')) { responses = []; localStorage.setItem('ittsat_ai_responses', JSON.stringify(responses)); updateDashboard(); showToast('Limpieza', 'Historial borrado.', 'success'); }
-        }
-
-        // ==========================================
-        // EDITOR DE PREGUNTAS
-        // ==========================================
-        function renderAdminQuestionsList() {
-            const container = document.getElementById('admin-questions-list');
-            container.innerHTML = '';
-            questions.forEach((q, index) => {
-                const box = document.createElement('div');
-                box.className = "glass-card p-4 rounded-xl border border-slate-800 space-y-3";
-                let optionsEditorHtml = '';
-                if (q.type === 'radio' || q.type === 'checkbox') {
-                    optionsEditorHtml = `<div class="space-y-1.5 pt-2 border-t border-slate-800"><label class="block text-[11px] font-semibold text-slate-300">Opciones:</label>${(q.options || []).map((opt, oIdx) => `<div class="flex items-center gap-2"><input type="text" value="${typeof opt === 'object' ? opt.name : opt}" onchange="updateQuestionOption('${q.id}', ${oIdx}, this.value)" class="flex-grow bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white"><button onclick="removeQuestionOption('${q.id}', ${oIdx})" class="px-2 py-1 bg-rose-600/20 text-rose-400 rounded text-xs"><i class="fa-solid fa-xmark"></i></button></div>`).join('')}<button onclick="addQuestionOption('${q.id}')" class="text-xs text-ai-cyan mt-1"><i class="fa-solid fa-plus"></i> Añadir opción</button></div>`;
-                }
-                box.innerHTML = `<div class="flex justify-between items-center border-b border-slate-800 pb-2"><span class="text-xs font-bold text-ittsat-gold">#${index + 1}</span><button onclick="deleteQuestion('${q.id}')" class="px-2 py-0.5 rounded bg-rose-600/20 text-rose-400 text-xs"><i class="fa-solid fa-trash-can"></i></button></div><div><label class="block text-[11px] text-slate-400 mb-1">Título:</label><input type="text" value="${q.title}" onchange="updateQuestionTitle('${q.id}', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div><label class="block text-[11px] text-slate-400 mb-1">Tipo:</label><select onchange="updateQuestionType('${q.id}', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white"><option value="radio" ${q.type==='radio'?'selected':''}>Opción Única</option><option value="checkbox" ${q.type==='checkbox'?'selected':''}>Casillas</option><option value="scale" ${q.type==='scale'?'selected':''}>Escala</option><option value="text" ${q.type==='text'?'selected':''}>Texto</option></select></div><div class="flex items-center pt-3"><label class="flex items-center gap-1.5 text-xs text-slate-300"><input type="checkbox" ${q.required?'checked':''} onchange="toggleQuestionRequired('${q.id}', this.checked)" class="rounded text-emerald-500 bg-slate-900"> Obligatoria</label></div></div>${optionsEditorHtml}`;
-                container.appendChild(box);
-            });
-        }
-
-        async function saveQuestionsState() {
-            localStorage.setItem('ittsat_ai_questions', JSON.stringify(questions));
-            renderDynamicForm();
-            await syncAllQuestionsToSupabase();
-        }
-
-        async function addNewQuestion() { questions.push({ id: 'q_' + Date.now(), title: 'Nueva pregunta', type: 'radio', required: false, options: ['Opción 1', 'Opción 2'] }); await saveQuestionsState(); renderAdminQuestionsList(); showToast('Creada', 'Pregunta guardada globalmente.', 'success'); }
-        async function deleteQuestion(id) { questions = questions.filter(q => q.id !== id); await saveQuestionsState(); renderAdminQuestionsList(); showToast('Eliminada', 'Pregunta removida globalmente.', 'success'); }
-        async function updateQuestionTitle(id, val) { const q = questions.find(i => i.id === id); if (q) { q.title = val; await saveQuestionsState(); } }
-        async function updateQuestionType(id, type) { const q = questions.find(i => i.id === id); if (q) { q.type = type; if((type==='radio'||type==='checkbox')&&(!q.options||!q.options.length))q.options=['A','B']; await saveQuestionsState(); renderAdminQuestionsList(); } }
-        async function toggleQuestionRequired(id, val) { const q = questions.find(i => i.id === id); if (q) { q.required = val; await saveQuestionsState(); } }
-        async function updateQuestionOption(qId, oIdx, val) { const q = questions.find(i => i.id === qId); if (q && q.options) { if (typeof q.options[oIdx] === 'object') q.options[oIdx].name = val; else q.options[oIdx] = val; await saveQuestionsState(); } }
-        async function addQuestionOption(qId) { const q = questions.find(i => i.id === qId); if (q) { if (!q.options) q.options = []; q.options.push(`Opción ${q.options.length + 1}`); await saveQuestionsState(); renderAdminQuestionsList(); } }
-        async function removeQuestionOption(qId, oIdx) { const q = questions.find(i => i.id === qId); if (q && q.options && q.options.length > 1) { q.options.splice(oIdx, 1); await saveQuestionsState(); renderAdminQuestionsList(); } }
-
-        function showToast(title, msg, type = 'success') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-title').textContent = title;
-            document.getElementById('toast-msg').textContent = msg;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
-        }
-    </script>
+  </aside>
+
+  <!-- TOAST NOTIFICACIÓN (ANIMACIÓN AL AGREGAR AL CARRITO) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-6 transition-all duration-300 bg-zinc-900 text-white dark:bg-white dark:text-black px-6 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-gold"></i>
+    <span id="toast-msg">Agregado al carrito</span>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
