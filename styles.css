@@ -1,0 +1,67 @@
+/* Ocultar scrollbars en carruseles manteniendo funcionalidad táctil */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animación al hacer scroll (IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Cinta marquesina infinita */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Efecto de destello al cambiar entre modo claro y oscuro */
+@keyframes themePulse {
+  0% { opacity: 0.45; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+.theme-animating {
+  background: radial-gradient(circle, rgba(197,160,89,0.35) 0%, transparent 70%);
+  animation: themePulse 0.65s ease-out forwards;
+}
+
+/* Micro-interacción en tarjetas estilo boutique */
+.sneaker-card {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+}
+.sneaker-card:hover {
+  transform: translateY(-6px);
+}
+.sneaker-card img {
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sneaker-card:hover img {
+  transform: scale(1.07) rotate(-2deg);
+}
+
+/* Partícula voladora al carrito */
+.fly-item {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 9999px;
+  object-fit: cover;
+  transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
